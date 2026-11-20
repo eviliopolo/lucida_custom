@@ -1,0 +1,6 @@
+app_name = "lucida_custom"
+app_title = "Lucida Custom"
+app_publisher = "Grupo Verytel"
+app_description = "Personalizacion de Lucida (login)"
+app_email = "developer@grupoverytel.com"
+app_license = "mit"

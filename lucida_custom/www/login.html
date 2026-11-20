@@ -1,0 +1,174 @@
+{% from "templates/includes/login/macros.html" import alert_banner %}
+{% extends "templates/web.html" %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% macro email_login_body() -%}
+{% if not disable_user_pass_login or (ldap_settings and ldap_settings.enabled) %}
+<div class="page-card-body flex flex-col gap-4">
+	{{ alert_banner("error") }}
+	<div class="form-group flex flex-col items-start gap-1.5 mb-0">
+		<label class="text-base w-full mb-0" for="login_email">Correo electrónico</label>
+		<div class="email-field">
+			<input type="text" id="login_email" class="form-control" placeholder="nombre@grupoverytel.com" required autofocus autocomplete="username">
+		</div>
+		<p class="field-error text-base text-ink-red-8 mb-0"></p>
+	</div>
+	<div class="form-group flex flex-col items-start gap-2 mb-0">
+		<div class="flex flex-col items-start gap-1.5 w-full">
+			<label class="text-base w-full mb-0" for="login_password">Contraseña</label>
+			<div class="password-field">
+				<input type="password" id="login_password" class="form-control" placeholder="••••••••••" autocomplete="current-password" required>
+				<svg toggle="#login_password" class="icon icon-sm toggle-password" xmlns="http://www.w3.org/2000/svg"><use href="#icon-eye"></use></svg>
+			</div>
+			<p class="field-error text-base text-ink-red-8 mb-0"></p>
+		</div>
+		{% if not disable_user_pass_login %}
+		<p class="text-right w-full mb-0 lx-forgot"><a href="#forgot">¿Olvidaste tu contraseña?</a></p>
+		{% endif %}
+	</div>
+</div>
+{% endif %}
+<div class="page-card-actions flex flex-col gap-3">
+	{% if not disable_user_pass_login %}
+	<button class="es-button w-full lx-primary" data-variant="solid" type="submit">Iniciar sesión</button>
+	{% endif %}
+	{% if ldap_settings and ldap_settings.enabled %}
+	<button class="es-button w-full btn-ldap-login" data-variant="solid">{{ _("Login with LDAP") }}</button>
+	{% endif %}
+	{% if login_with_email_link %}
+	<a href="#login-with-email-link" class="es-button w-full btn-login-option btn-login-with-email-link lx-secondary">
+		<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+		Ingresar con enlace de correo</a>
+	{% endif %}
+	{% if social_login %}
+	<div class="social-logins text-center text-base"><div class="social-login-buttons">
+		{% for provider in provider_logins %}
+		<div class="login-button-wrapper">
+			<a href="{{ provider.auth_url }}" class="es-button w-full btn-login-option btn-{{ provider.name }}">
+				{% if provider.icon %}{{ provider.icon }}{% endif %}
+				{{ _("Login with {0}").format(provider.provider_name) }}</a>
+		</div>
+		{% endfor %}
+	</div></div>
+	{% endif %}
+</div>
+{% endmacro %}
+
+{% block head_include %}
+{{ include_style('login.bundle.css') }}
+<link rel="stylesheet" href="/assets/lucida_custom/css/lucida_login.css?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% macro head(title, subtitle) %}
+<div class="page-card-head flex flex-col items-start gap-1 text-left">
+	<h4 class="lx-title w-full mt-0 mb-0">{{ title }}</h4>
+	{% if subtitle %}<p class="page-card-subtitle lx-sub mb-0">{{ subtitle }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% block page_content %}
+<div class="lx">
+	<aside class="lx-brand">
+		<div class="lx-logos">
+			<img class="lx-logo" src="/assets/lucida_custom/images/logo.png" alt="Lúcida by Verytel">
+			<img class="lx-u" src="/assets/lucida_custom/images/icono-u.png" alt="">
+		</div>
+		<img class="lx-lema" src="/assets/lucida_custom/images/lema.png" alt="Aprender hace clic con nuestra cultura. Aprendemos e innovamos para llegar más lejos.">
+		<img class="lx-flecha" src="/assets/lucida_custom/images/flecha.png" alt="">
+	</aside>
+
+	<div class="lx-form">
+		<noscript><div class="text-center my-5"><h4>{{ _("Javascript is disabled on your browser") }}</h4></div></noscript>
+
+		<section class="for-login">
+			<div class="login-content page-card flex flex-col gap-5">
+				{{ head('Inicia sesión', 'Ingresa a tu espacio de aprendizaje.') }}
+				<form class="form-signin form-login flex flex-col gap-8" role="form" novalidate>
+					{{ email_login_body() }}
+				</form>
+				{%- if not disable_signup and not disable_user_pass_login -%}
+				<div class="text-center sign-up-message mt-auto mb-0">¿No tienes cuenta? <a href="#signup">Regístrate</a></div>
+				{%- endif -%}
+			</div>
+		</section>
+
+		{%- if social_login -%}
+		<section class="for-email-login">
+			<div class="login-content page-card flex flex-col gap-5">
+				{{ head('Inicia sesión', 'Ingresa a tu espacio de aprendizaje.') }}
+				<form class="form-signin form-login flex flex-col gap-8" role="form" novalidate>
+					{{ email_login_body() }}
+				</form>
+			</div>
+		</section>
+		{%- endif -%}
+
+		<section class="for-signup {{ 'signup-disabled' if disable_signup else '' }}">
+			<div class="login-content page-card flex flex-col gap-5">
+				{{ head('Crea tu cuenta', 'Configuremos tu cuenta.') }}
+				{%- if not disable_signup -%}
+				{{ signup_form_template }}
+				{%- else -%}
+				<div class="signup-disabled-message">
+					<span class="indicator gray">{{_("Signup Disabled")}}</span>
+					<p class="text-muted text-normal sign-up-message mt-1 mb-8">{{_("Signups have been disabled for this website.")}}</p>
+					<div><a href="/" class="es-button" data-variant="solid">{{ _("Home") }}</a></div>
+				</div>
+				{%- endif -%}
+			</div>
+		</section>
+
+		<section class="for-forgot">
+			<div class="login-content page-card flex flex-col gap-5">
+				{{ head('¿Olvidaste tu contraseña?', 'Ingresa tu correo y te enviaremos un enlace para restablecerla.') }}
+				<form class="form-signin form-forgot hide flex flex-col gap-8" role="form" novalidate>
+					<div class="page-card-body flex flex-col gap-4">
+						{{ alert_banner("success") }}
+						{{ alert_banner("error") }}
+						<div class="form-group flex flex-col items-start gap-1.5 mb-0">
+							<label class="text-base w-full mb-0" for="forgot_email">Correo electrónico</label>
+							<div class="email-field"><input type="email" id="forgot_email" class="form-control" placeholder="nombre@grupoverytel.com" required autofocus autocomplete="username"></div>
+							<p class="field-error text-base text-ink-red-8 mb-0"></p>
+						</div>
+					</div>
+					<div class="page-card-actions flex flex-col gap-3">
+						<button class="es-button w-full btn-forgot lx-primary" data-variant="solid" type="submit" disabled>Enviar enlace</button>
+					</div>
+				</form>
+				<div class="text-center sign-up-message mt-auto mb-0"><a href="#login">Volver a iniciar sesión</a></div>
+			</div>
+		</section>
+
+		<section class="for-login-with-email-link">
+			<div class="login-content page-card flex flex-col gap-5">
+				{{ head('Inicia sesión', 'Te enviaremos un enlace de acceso a tu correo.') }}
+				<form class="form-signin form-login-with-email-link hide flex flex-col gap-8" role="form" novalidate>
+					<div class="page-card-body flex flex-col gap-4">
+						{{ alert_banner("success", "Revisa tu correo.") }}
+						{{ alert_banner("error") }}
+						<div class="form-group flex flex-col items-start gap-1.5 mb-0">
+							<label class="text-base w-full mb-0" for="login_with_email_link_email">Correo electrónico</label>
+							<div class="email-field"><input type="email" id="login_with_email_link_email" class="form-control" placeholder="nombre@grupoverytel.com" required autofocus autocomplete="username"></div>
+							<p class="field-error text-base text-ink-red-8 mb-0"></p>
+						</div>
+					</div>
+					<div class="page-card-actions flex flex-col gap-3">
+						<p class="resend-link hidden flex items-center gap-2 w-full text-base mb-0">¿No recibiste el enlace? <a href="#" class="btn-resend-link">Reenviar</a></p>
+						<button class="es-button w-full btn-login-with-email-link lx-primary" data-variant="solid" type="submit">Enviar enlace de acceso</button>
+						<a href="#login" class="es-button w-full btn-login-option lx-secondary">Ingresar con contraseña</a>
+					</div>
+				</form>
+			</div>
+		</section>
+	</div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>{% include "templates/includes/login/login.js" %}</script>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
